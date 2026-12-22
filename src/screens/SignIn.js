@@ -17,6 +17,7 @@ export default function SignIn({ onSignIn, message }) {
   const [localError, setLocalError] = useState('');
 
   const handleSubmit = async () => {
+    // errors within this file, message is erros from the DB
     setLocalError('');
 
     if (!email.trim() || !password) {

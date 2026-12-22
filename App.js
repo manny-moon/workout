@@ -165,8 +165,6 @@ function WeightsStackNavigator({
 }
 
 export default function App() {
-  void supabase;
-
   const [session, setSession] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [workouts, setWorkouts] = useState([]);
