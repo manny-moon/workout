@@ -11,6 +11,7 @@ import ExerciseDetails from './src/screens/ExerciseDetails';
 import History from './src/screens/History';
 import Account from './src/screens/Account';
 import SignIn from './src/screens/SignIn';
+import StatusBanner from './src/components/StatusBanner';
 import { supabase } from './src/lib/supabase';
 import {
   addExerciseForCurrentUser,
@@ -168,21 +169,10 @@ export default function App() {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [workouts, setWorkouts] = useState([]);
   const [weightExercises, setWeightExercises] = useState([]);
-  const [isSupabaseBannerVisible, setIsSupabaseBannerVisible] = useState(true);
   const [supabaseTestStatus, setSupabaseTestStatus] = useState({
     phase: 'loading',
     message: 'Testing Supabase connection...',
   });
-
-  useEffect(() => {
-    setIsSupabaseBannerVisible(true);
-
-    const timer = setTimeout(() => {
-      setIsSupabaseBannerVisible(false);
-    }, 10000);
-
-    return () => clearTimeout(timer);
-  }, [supabaseTestStatus.phase, supabaseTestStatus.message]);
 
   useEffect(() => {
     let isMounted = true;
@@ -710,17 +700,7 @@ export default function App() {
         </Tab.Navigator>
       </NavigationContainer>
 
-      {isSupabaseBannerVisible ? (
-        <View
-          style={[
-            styles.supabaseBanner,
-            supabaseTestStatus.phase === 'success' && styles.supabaseBannerSuccess,
-            supabaseTestStatus.phase === 'error' && styles.supabaseBannerError,
-          ]}
-        >
-          <Text style={styles.supabaseBannerText}>{supabaseTestStatus.message}</Text>
-        </View>
-      ) : null}
+      <StatusBanner status={supabaseTestStatus} />
     </View>
   );
 }
@@ -738,27 +718,5 @@ const styles = StyleSheet.create({
   },
   root: {
     flex: 1,
-  },
-  supabaseBanner: {
-    position: 'absolute',
-    left: 12,
-    right: 12,
-    top: 52,
-    backgroundColor: '#1f2937',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    zIndex: 999,
-  },
-  supabaseBannerSuccess: {
-    backgroundColor: '#065f46',
-  },
-  supabaseBannerError: {
-    backgroundColor: '#991b1b',
-  },
-  supabaseBannerText: {
-    color: '#ffffff',
-    fontSize: 12,
-    fontWeight: '600',
   },
 });
