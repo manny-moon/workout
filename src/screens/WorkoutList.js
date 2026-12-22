@@ -2,13 +2,15 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import {
   FlatList,
-  Pressable,
   SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import AnimatedPressable from '../components/AnimatedPressable';
+
+const Pressable = AnimatedPressable;
 
 export default function WorkoutList({ navigation, workouts, onAddWorkout, onDeleteWorkout }) {
   const [workoutName, setWorkoutName] = useState('');
@@ -56,7 +58,7 @@ export default function WorkoutList({ navigation, workouts, onAddWorkout, onDele
               style={styles.deleteButton}
               onPress={() => onDeleteWorkout(item.id)}
             >
-              <Text style={styles.deleteButtonText}>Delete</Text>
+              <Text style={styles.deleteButtonText}>X</Text>
             </Pressable>
           </View>
         )}
@@ -73,7 +75,7 @@ export default function WorkoutList({ navigation, workouts, onAddWorkout, onDele
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f4f4f5',
+    backgroundColor: '#ffffff',
     paddingHorizontal: 16,
     paddingTop: 20,
   },
@@ -98,7 +100,7 @@ const styles = StyleSheet.create({
     borderColor: '#d1d5db',
   },
   addButton: {
-    backgroundColor: '#111827',
+    backgroundColor: '#f97316',
     borderRadius: 10,
     paddingHorizontal: 16,
     justifyContent: 'center',

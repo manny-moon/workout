@@ -1,36 +1,41 @@
 import { Picker } from '@react-native-picker/picker';
+import { useState } from 'react';
 import { SafeAreaView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-const CATEGORIES = [
-  { value: 'Chest', label: 'Chest' },
-  { value: 'Back', label: 'Back' },
-  { value: 'Shoulders', label: 'Shoulders' },
-  { value: 'Bicep', label: 'Bicep' },
-  { value: 'Tricep', label: 'Tricep' },
-  { value: 'Legs', label: 'Legs' },
-];
+const CATEGORIES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Core', 'Soccer'];
+
 
 const CATEGORY_COLORS = {
-  chest: '#f97316',
-  back: '#0ea5e9',
-  shoulders: '#8b5cf6',
-  bicep: '#22c55e',
-  tricep: '#ef4444',
-  legs: '#f59e0b',
+  Chest: '#f97316',
+  Back: '#0ea5e9',
+  Shoulders: '#8b5cf6',
+  Biceps: '#22c55e',
+  Triceps: '#ef4444',
+  Legs: '#f59e0b',
+  Core: '#0b3ef5',
+  Soccer: '#000000',
+  Uncategorized: '#6b7280'
 };
-
-function getCategoryColor(category) {
-  if (!category) {
-    return '#6b7280';
-  }
-
-  const normalized = category.toLowerCase();
-  return CATEGORY_COLORS[normalized] ?? '#6b7280';
-}
 
 export default function ExerciseDetails({ route, weightExercises, onUpdateWeightExercise }) {
   const { exerciseId, title } = route.params;
   const exercise = weightExercises.find((item) => item.id === exerciseId);
+
+  const [currentDraft, setCurrentDraft] = useState(null);
+
+  const persistExerciseField = (field, value) => {
+    if (!exercise) {
+      return;
+    }
+
+    const currentValue = exercise[field] ?? '';
+    if (value === currentValue) {
+      return;
+    }
+
+    onUpdateWeightExercise(exercise.id, { [field]: value });
+    setCurrentDraft(null);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -49,11 +54,11 @@ export default function ExerciseDetails({ route, weightExercises, onUpdateWeight
                 <View
                   style={[
                     styles.categoryPill,
-                    { backgroundColor: getCategoryColor(exercise.category) },
+                    { backgroundColor: CATEGORY_COLORS[exercise.category] },
                   ]}
                 >
                   <Text style={styles.categoryPillText}>
-                    {exercise.category || 'Uncategorized'}
+                    {exercise.category}
                   </Text>
                 </View>
               </View>
@@ -62,45 +67,42 @@ export default function ExerciseDetails({ route, weightExercises, onUpdateWeight
               <TextInput
                 style={styles.metricInput}
                 placeholder="sets"
-                keyboardType="numeric"
-                value={exercise.sets ?? ''}
-                onChangeText={(value) =>
-                  onUpdateWeightExercise(exercise.id, { sets: value })
-                }
+                keyboardType="numbers-and-punctuation"
+                value={currentDraft?.field === 'sets' ? currentDraft.value : (exercise?.sets ?? '')}
+                onChangeText={(value) => setCurrentDraft({ field: 'sets', value })}
+                onBlur={() => persistExerciseField('sets', currentDraft?.field === 'sets' ? currentDraft.value : (exercise?.sets ?? ''))}
               />
               <TextInput
                 style={styles.metricInput}
                 placeholder="reps"
-                keyboardType="numeric"
-                value={exercise.reps ?? ''}
-                onChangeText={(value) =>
-                  onUpdateWeightExercise(exercise.id, { reps: value })
-                }
+                keyboardType="numbers-and-punctuation"
+                value={currentDraft?.field === 'reps' ? currentDraft.value : (exercise?.reps ?? '')}
+                onChangeText={(value) => setCurrentDraft({ field: 'reps', value })}
+                onBlur={() => persistExerciseField('reps', currentDraft?.field === 'reps' ? currentDraft.value : (exercise?.reps ?? ''))}
               />
               <TextInput
                 style={styles.metricInput}
                 placeholder="weight (lb)"
-                keyboardType="numeric"
-                value={exercise.weightLb ?? ''}
-                onChangeText={(value) =>
-                  onUpdateWeightExercise(exercise.id, { weightLb: value })
-                }
+                keyboardType="numbers-and-punctuation"
+                value={currentDraft?.field === 'weightLb' ? currentDraft.value : (exercise?.weightLb ?? '')}
+                onChangeText={(value) => setCurrentDraft({ field: 'weightLb', value })}
+                onBlur={() => persistExerciseField('weightLb', currentDraft?.field === 'weightLb' ? currentDraft.value : (exercise?.weightLb ?? ''))}
               />
             </View>
           </View>
           <View style={styles.pickerWrapper}>
             <Picker
-              selectedValue={exercise.category ?? ''}
+              selectedValue={exercise.category ?? 'Uncategorized'}
               onValueChange={(value) =>
                 onUpdateWeightExercise(exercise.id, { category: value })
               }
             >
-              <Picker.Item label="Select category" value="" />
+              <Picker.Item label="Select category" value="Uncategorized" />
               {CATEGORIES.map((category) => (
                 <Picker.Item
-                  key={category.value}
-                  label={category.label}
-                  value={category.value}
+                  key={category}
+                  label={category}
+                  value={category}
                 />
               ))}
             </Picker>
@@ -109,10 +111,9 @@ export default function ExerciseDetails({ route, weightExercises, onUpdateWeight
             style={styles.notesInput}
             placeholder="notes"
             multiline
-            value={exercise.notes ?? ''}
-            onChangeText={(value) =>
-              onUpdateWeightExercise(exercise.id, { notes: value })
-            }
+            value={currentDraft?.field === 'notes' ? currentDraft.value : (exercise?.notes ?? '')}
+            onChangeText={(value) => setCurrentDraft({ field: 'notes', value })}
+            onBlur={() => persistExerciseField('notes', currentDraft?.field === 'notes' ? currentDraft.value : (exercise?.notes ?? ''))}
           />
         </>
       )}
