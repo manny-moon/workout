@@ -1,6 +1,6 @@
 import { Picker } from '@react-native-picker/picker';
 import { useState } from 'react';
-import { SafeAreaView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 const CATEGORIES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Core', 'Soccer'];
 
@@ -38,7 +38,7 @@ export default function ExerciseDetails({ route, weightExercises, onUpdateWeight
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       {!exercise ? (
         <>
           <Text style={styles.title}>{title}</Text>
@@ -117,7 +117,7 @@ export default function ExerciseDetails({ route, weightExercises, onUpdateWeight
           />
         </>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 

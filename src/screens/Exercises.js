@@ -3,7 +3,6 @@ import { StatusBar } from 'expo-status-bar';
 import {
   FlatList,
   Keyboard,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -89,9 +88,7 @@ export default function Exercises({
   });
 
   return (
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.title}>Exercises</Text>
-
+      <View style={styles.container}>
         <View style={styles.formRow}>
           <TextInput
             style={styles.input}
@@ -217,7 +214,7 @@ export default function Exercises({
         />
 
         <StatusBar style="auto" />
-      </SafeAreaView>
+      </View>
   );
 }
 

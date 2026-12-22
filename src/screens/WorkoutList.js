@@ -2,7 +2,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import {
   FlatList,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
@@ -21,10 +20,8 @@ export default function WorkoutList({ navigation, workouts, onAddWorkout, onDele
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Workouts</Text>
-
-      <View style={styles.formRow}>
+    <View style={styles.container}>
+      <View style={styles.addWorkoutRow}>
         <TextInput
           style={styles.input}
           placeholder="Enter workout"
@@ -68,7 +65,7 @@ export default function WorkoutList({ navigation, workouts, onAddWorkout, onDele
       />
 
       <StatusBar style="auto" />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -85,7 +82,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     color: '#111827',
   },
-  formRow: {
+  addWorkoutRow: {
     flexDirection: 'row',
     gap: 8,
     marginBottom: 14,

@@ -33,6 +33,14 @@ import {
 const Tab = createBottomTabNavigator();
 const WorkoutStack = createNativeStackNavigator();
 const WeightsStack = createNativeStackNavigator();
+const HistoryStack = createNativeStackNavigator();
+const AccountStack = createNativeStackNavigator();
+
+// Shared options for every stack navigator
+const stackOptions = {
+  animation: 'slide_from_right',
+  animationDuration: 220,
+};
 
 function normalizeWorkoutSupersets(exercises) {
   const countsBySupersetId = exercises.reduce((counts, exercise) => {
@@ -62,6 +70,7 @@ function normalizeWorkoutSupersets(exercises) {
   });
 }
 
+// Allows for navigation in a stack for this page, go back, forward...
 function WorkoutStackNavigator({
   workouts,
   weightExercises,
@@ -75,12 +84,8 @@ function WorkoutStackNavigator({
   onUpdateWeightExercise,
 }) {
   return (
-    <WorkoutStack.Navigator
-      screenOptions={{
-        animation: 'slide_from_right',
-        animationDuration: 220,
-      }}
-    >
+    /*stackOptions is a reused variable set above*/
+    <WorkoutStack.Navigator screenOptions={stackOptions}>
       <WorkoutStack.Screen
         name="WorkoutList"
         options={{ title: 'Workouts' }}
@@ -125,6 +130,8 @@ function WorkoutStackNavigator({
   );
 }
 
+// Allows for navigation in a stack for this page, go back, forward...
+//Note: History and Account tabs dont have this bc they don't have stack navigation
 function WeightsStackNavigator({
   weightExercises,
   onAddWeightExercise,
@@ -132,12 +139,7 @@ function WeightsStackNavigator({
   onUpdateWeightExercise,
 }) {
   return (
-    <WeightsStack.Navigator
-      screenOptions={{
-        animation: 'slide_from_right',
-        animationDuration: 220,
-      }}
-    >
+    <WeightsStack.Navigator screenOptions={stackOptions}>
       <WeightsStack.Screen name="ExercisesList" options={{ title: 'Exercises' }}>
         {(props) => (
           <Exercises
@@ -675,6 +677,7 @@ export default function App() {
               />
             )}
           </Tab.Screen>
+          {/* Every tab is wrapped in a native stack so all headers are the same native header (tab headers are off above) */}
           <Tab.Screen
             name="History"
             options={{
@@ -684,7 +687,13 @@ export default function App() {
               ),
             }}
           >
-            {() => <History />}
+            {() => (
+              <HistoryStack.Navigator screenOptions={stackOptions}>
+                <HistoryStack.Screen name="HistoryHome" options={{ title: 'History' }}>
+                  {() => <History />}
+                </HistoryStack.Screen>
+              </HistoryStack.Navigator>
+            )}
           </Tab.Screen>
           <Tab.Screen
             name="Account"
@@ -695,7 +704,13 @@ export default function App() {
               ),
             }}
           >
-            {() => <Account session={session} onLogout={() => supabase.auth.signOut()} />}
+            {() => (
+              <AccountStack.Navigator screenOptions={stackOptions}>
+                <AccountStack.Screen name="AccountHome" options={{ title: 'Account' }}>
+                  {() => <Account session={session} onLogout={() => supabase.auth.signOut()} />}
+                </AccountStack.Screen>
+              </AccountStack.Navigator>
+            )}
           </Tab.Screen>
         </Tab.Navigator>
       </NavigationContainer>

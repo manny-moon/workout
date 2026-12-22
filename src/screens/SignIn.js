@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
@@ -37,10 +36,9 @@ export default function SignIn({ onSignIn, message }) {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <View style={styles.card}>
         <Text style={styles.title}>Sign In</Text>
-        <Text style={styles.subtitle}>Use your Supabase email and password.</Text>
 
         <TextInput
           style={styles.input}
@@ -74,7 +72,7 @@ export default function SignIn({ onSignIn, message }) {
         {localError ? <Text style={styles.errorText}>{localError}</Text> : null}
         {message ? <Text style={styles.helperText}>{message}</Text> : null}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -84,6 +82,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f4f4f5',
     justifyContent: 'center',
     paddingHorizontal: 16,
+    paddingTop: 60,
   },
   card: {
     backgroundColor: '#ffffff',

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import AnimatedPressable from '../components/AnimatedPressable';
 
@@ -54,7 +54,7 @@ export default function Account({ session, onLogout }) {
     : [];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <View style={styles.card}>
         <Text style={styles.title}>Account</Text>
         {session?.user ? (
@@ -95,7 +95,7 @@ export default function Account({ session, onLogout }) {
           <Text style={styles.logoutButtonText}>Log out</Text>
         </Pressable>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 

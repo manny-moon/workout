@@ -1,13 +1,13 @@
-import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 export default function History() {
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <View style={styles.card}>
         <Text style={styles.title}>History</Text>
         <Text style={styles.subtitle}>Coming soon.</Text>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 

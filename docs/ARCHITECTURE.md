@@ -23,3 +23,8 @@ flowchart TD
 ```
 
 All navigators are defined in `App.js`. Screens live in `src/screens/`.
+
+Every tab is wrapped in its own stack navigator inside a Tab.Screen component navigator,
+-  the tab navigator's own header is turned off (`headerShown: false`). 
+- Workouts and Exercises need the stack to push detail screens with a back button. 
+- History and Account only have one screen each but still get a stack, so every header is the same native header instead of a mix of native and tab headers.

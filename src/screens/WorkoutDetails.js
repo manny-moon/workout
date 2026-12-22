@@ -5,7 +5,6 @@ import {
   FlatList,
   Keyboard,
   PanResponder,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -370,7 +369,7 @@ export default function WorkoutDetails({
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-      <SafeAreaView
+      <View
         ref={containerRef}
         style={styles.container}
         onLayout={measureWorkoutListZone}
@@ -755,7 +754,7 @@ export default function WorkoutDetails({
             </View>
           </Animated.View>
         ) : null}
-      </SafeAreaView>
+      </View>
     </TouchableWithoutFeedback>
   );
 }
