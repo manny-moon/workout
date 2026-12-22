@@ -1,6 +1,10 @@
-# Docs
+Adding a user
 
-- [ERD.md](ERD.md): database tables
-- [ARCHITECTURE.md](ARCHITECTURE.md): app structure + navigation
-- [DATA_FLOW.md](DATA_FLOW.md): how actions reach Supabase
-- [BACKLOG.md](BACKLOG.md): ideas and to-dos
+Go to Authentication -> create user or invite
+- > Added to supabase users table
+
+Then add them in my profiles table for my project
+
+eas update --branch production --message "Describe what changed"
+- For making an update, to my phone build
+- Change shortcuts id
