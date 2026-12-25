@@ -4,7 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import WorkoutList from './src/screens/WorkoutList';
+import Workouts from './src/screens/Workouts';
 import WorkoutDetails from './src/screens/WorkoutDetails';
 import Exercises from './src/screens/Exercises';
 import ExerciseDetails from './src/screens/ExerciseDetails';
@@ -87,11 +87,11 @@ function WorkoutStackNavigator({
     /*stackOptions is a reused variable set above*/
     <WorkoutStack.Navigator screenOptions={stackOptions}>
       <WorkoutStack.Screen
-        name="WorkoutList"
+        name="WorkoutsList"
         options={{ title: 'Workouts' }}
       >
         {(props) => (
-          <WorkoutList
+          <Workouts
             {...props}
             workouts={workouts}
             onAddWorkout={onAddWorkout}

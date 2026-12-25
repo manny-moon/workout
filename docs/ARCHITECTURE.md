@@ -16,7 +16,7 @@ flowchart LR
 flowchart TD
     App{"App.js<br/>signed in?"} -- no --> SI[SignIn.js]
     App -- yes --> Tabs
-    Tabs --> WL[WorkoutList.js] --> WD[WorkoutDetails.js] --> ED[ExerciseDetails.js]
+    Tabs --> WL[Workouts.js] --> WD[WorkoutDetails.js] --> ED[ExerciseDetails.js]
     Tabs --> EX[Exercises.js] --> ED
     Tabs --> HI["History.js (placeholder)"]
     Tabs --> AC[Account.js]

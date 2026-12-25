@@ -11,7 +11,7 @@ import AnimatedPressable from '../components/AnimatedPressable';
 
 const Pressable = AnimatedPressable;
 
-export default function WorkoutList({ navigation, workouts, onAddWorkout, onDeleteWorkout }) {
+export default function Workouts({ navigation, workouts, onAddWorkout, onDeleteWorkout }) {
   const [workoutName, setWorkoutName] = useState('');
 
   const handleAddWorkout = () => {

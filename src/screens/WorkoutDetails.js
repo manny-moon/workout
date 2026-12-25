@@ -30,6 +30,8 @@ const CATEGORY_COLORS = {
   Uncategorized: '#6b7280'
 };
 
+const CATEGORY_FILTERS = ['All', ...CATEGORIES];
+
 const SUPERSET_COLORS = [
   '#f97316',
   '#0ea5e9',
@@ -77,7 +79,7 @@ export default function WorkoutDetails({
   const { workoutId, title } = route.params;
   const [selectedExerciseId, setSelectedExerciseId] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [isSelectorCollapsed, setIsSelectorCollapsed] = useState(true);
   const [draggingOption, setDraggingOption] = useState(null);
   const [dropZoneActive, setDropZoneActive] = useState(false);
@@ -101,20 +103,16 @@ export default function WorkoutDetails({
   const exercises = workout?.exercises ?? [];
 
   const sortedExerciseOptions = [...availableExercises].sort((a, b) => {
-    const aCategory = normalizeCategory(a.category);
-    const bCategory = normalizeCategory(b.category);
-
-    if (aCategory !== bCategory) {
-      return aCategory.localeCompare(bCategory);
+    if (a.category !== b.category) {
+      return a.category.localeCompare(b.category);
     }
 
     return a.name.localeCompare(b.name);
   });
 
   const filteredExerciseOptions = sortedExerciseOptions.filter((exercise) => {
-    const normalizedCategory = normalizeCategory(exercise.category);
     const categoryPass =
-      selectedCategory === 'all' || normalizedCategory === selectedCategory;
+      selectedCategory === 'All' || exercise.category === selectedCategory;
     const queryPass = exercise.name
       .toLowerCase()
       .includes(searchQuery.trim().toLowerCase());
@@ -428,15 +426,15 @@ export default function WorkoutDetails({
                   contentContainerStyle={styles.categoryFiltersRow}
                 >
                   {CATEGORY_FILTERS.map((categoryFilter) => {
-                    const isActive = selectedCategory === categoryFilter.value;
+                    const isActive = selectedCategory === categoryFilter;
                     return (
                       <Pressable
-                        key={categoryFilter.value}
+                        key={categoryFilter}
                         style={[
                           styles.categoryFilterChip,
                           isActive && styles.categoryFilterChipActive,
                         ]}
-                        onPress={() => setSelectedCategory(categoryFilter.value)}
+                        onPress={() => setSelectedCategory(categoryFilter)}
                       >
                         <Text
                           style={[
@@ -444,7 +442,7 @@ export default function WorkoutDetails({
                             isActive && styles.categoryFilterTextActive,
                           ]}
                         >
-                          {categoryFilter.label}
+                          {categoryFilter}
                         </Text>
                       </Pressable>
                     );
@@ -457,7 +455,6 @@ export default function WorkoutDetails({
                     keyExtractor={(item) => item.id}
                     keyboardShouldPersistTaps="handled"
                     renderItem={({ item }) => {
-                      const categoryMeta = getCategoryDisplay(item.category);
                       const isSelected = selectedExerciseId === item.id;
                       const isDraggingThisOption = draggingOption?.id === item.id;
 
@@ -483,10 +480,10 @@ export default function WorkoutDetails({
                           <View
                             style={[
                               styles.categoryPill,
-                              { backgroundColor: categoryMeta.color },
+                              { backgroundColor: CATEGORY_COLORS[item.category] },
                             ]}
                           >
-                            <Text style={styles.categoryPillText}>{categoryMeta.label}</Text>
+                            <Text style={styles.categoryPillText}>{item.category}</Text>
                           </View>
                         </Pressable>
                       );
@@ -578,9 +575,8 @@ export default function WorkoutDetails({
                 const linkedExercise = availableExercises.find(
                   (exercise) => exercise.id === item.exerciseId
                 );
-                const categoryMeta = getCategoryDisplay(
-                  linkedExercise?.category ?? item.category
-                );
+                const category =
+                  linkedExercise?.category ?? item.category ?? 'Uncategorized';
                 const supersetMeta = item.supersetId
                   ? supersetMetaById[item.supersetId] ?? null
                   : null;
@@ -660,10 +656,10 @@ export default function WorkoutDetails({
                         <View
                           style={[
                             styles.categoryPill,
-                            { backgroundColor: categoryMeta.color },
+                            { backgroundColor: CATEGORY_COLORS[category] },
                           ]}
                         >
-                          <Text style={styles.categoryPillText}>{categoryMeta.label}</Text>
+                          <Text style={styles.categoryPillText}>{category}</Text>
                           
                         </View>
                       </Pressable>
@@ -743,12 +739,12 @@ export default function WorkoutDetails({
                 style={[
                   styles.categoryPill,
                   {
-                    backgroundColor: getCategoryDisplay(draggingOption.category).color,
+                    backgroundColor: CATEGORY_COLORS[draggingOption.category],
                   },
                 ]}
               >
                 <Text style={styles.categoryPillText}>
-                  {getCategoryDisplay(draggingOption.category).label}
+                  {draggingOption.category}
                 </Text>
               </View>
             </View>
