@@ -1,58 +1,9 @@
-import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { supabase } from '../lib/supabase';
 import AnimatedPressable from '../components/AnimatedPressable';
 
 const Pressable = AnimatedPressable;
 
 export default function Account({ session, onLogout }) {
-  const [profile, setProfile] = useState(null);
-  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
-  const [profileError, setProfileError] = useState('');
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadProfile = async () => {
-      if (!session?.user?.id) {
-        setProfile(null);
-        return;
-      }
-
-      setIsLoadingProfile(true);
-      setProfileError('');
-
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', session.user.id)
-        .maybeSingle();
-
-      if (!isMounted) {
-        return;
-      }
-
-      if (error) {
-        setProfileError(error.message);
-        setProfile(null);
-      } else {
-        setProfile(data ?? null);
-      }
-
-      setIsLoadingProfile(false);
-    };
-
-    loadProfile();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [session]);
-
-  const profileFields = profile
-    ? Object.entries(profile).filter(([key]) => key !== 'id')
-    : [];
-
   return (
     <View style={styles.container}>
       <View style={styles.card}>
@@ -72,24 +23,6 @@ export default function Account({ session, onLogout }) {
         ) : (
           <Text style={styles.subtitle}>No active session.</Text>
         )}
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Stored profile info</Text>
-          {isLoadingProfile ? (
-            <Text style={styles.subtitle}>Loading profile...</Text>
-          ) : profileError ? (
-            <Text style={styles.errorText}>{profileError}</Text>
-          ) : profileFields.length > 0 ? (
-            profileFields.map(([key, value]) => (
-              <View key={key} style={styles.profileRow}>
-                <Text style={styles.detailLabel}>{key}</Text>
-                <Text style={styles.detailValue}>{String(value ?? '')}</Text>
-              </View>
-            ))
-          ) : (
-            <Text style={styles.subtitle}>No profile data saved yet.</Text>
-          )}
-        </View>
 
         <Pressable style={styles.logoutButton} onPress={onLogout}>
           <Text style={styles.logoutButtonText}>Log out</Text>
@@ -146,13 +79,6 @@ const styles = StyleSheet.create({
     color: '#111827',
     fontSize: 15,
     marginTop: 2,
-  },
-  profileRow: {
-    marginBottom: 6,
-  },
-  errorText: {
-    color: '#b91c1c',
-    fontSize: 15,
   },
   logoutButton: {
     marginTop: 18,

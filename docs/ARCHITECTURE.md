@@ -8,7 +8,8 @@ flowchart LR
 ```
 
 - `App.js` holds all shared state (`session`, `workouts`, `weightExercises`) and every handler.
-- Screens only render props and call callbacks. Exception: `Account.js` queries `profiles` directly.
+- Screens only render props and call callbacks.
+- Screens use `src/components/AnimatedPressable.js` (aliased as `Pressable`): a React Native `Pressable` that shrinks to 96% while pressed.
 
 ## Navigation
 

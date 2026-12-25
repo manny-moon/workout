@@ -12,28 +12,26 @@ import AnimatedPressable from '../components/AnimatedPressable';
 const Pressable = AnimatedPressable;
 
 export default function Workouts({ navigation, workouts, onAddWorkout, onDeleteWorkout }) {
-  const [workoutName, setWorkoutName] = useState('');
-
-  const handleAddWorkout = () => {
-    onAddWorkout(workoutName);
-    setWorkoutName('');
-  };
 
   return (
     <View style={styles.container}>
       <View style={styles.addWorkoutRow}>
+
+        {/*Search bar */}
         <TextInput
-          style={styles.input}
-          placeholder="Enter workout"
-          value={workoutName}
-          onChangeText={setWorkoutName}
-          onSubmitEditing={handleAddWorkout}
+          style={styles.searchInput}
+          placeholder="Search exercises"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          returnKeyType="search"
         />
-        <Pressable style={styles.addButton} onPress={handleAddWorkout}>
+        
+        <Pressable style={styles.addButton} onPress={onAddWorkout}>
           <Text style={styles.addButtonText}>Add</Text>
         </Pressable>
       </View>
 
+      {/* list of workouts for a user*/}
       <FlatList
         data={workouts}
         keyExtractor={(item) => item.id}
@@ -87,14 +85,13 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 14,
   },
-  input: {
-    flex: 1,
+  searchInput: {
     backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
     borderWidth: 1,
     borderColor: '#d1d5db',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
   addButton: {
     backgroundColor: '#f97316',

@@ -15,12 +15,6 @@ BEGIN
     RAISE EXCEPTION 'User % not found in auth.users', v_user;
   END IF;
 
-  INSERT INTO public.profiles (id, display_name)
-  VALUES (v_user, 'Sample User')
-  ON CONFLICT (id) DO UPDATE
-    SET display_name = EXCLUDED.display_name,
-        updated_at = now();
-
   DELETE FROM public.workout_exercises
   WHERE workout_id IN (
     SELECT id FROM public.workouts WHERE user_id = v_user

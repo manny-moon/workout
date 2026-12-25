@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import AnimatedPressable from '../components/AnimatedPressable';
+import { matchesSearch } from '../utils/search';
 
 const Pressable = AnimatedPressable;
 

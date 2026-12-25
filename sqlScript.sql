@@ -12,14 +12,6 @@ begin
 end;
 $$;
 
--- 1) User profile table (1:1 with auth user)
-create table if not exists public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  display_name text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
 -- 2) Exercise templates owned by a user
 create table if not exists public.exercises (
   id uuid primary key default gen_random_uuid(),
@@ -32,12 +24,10 @@ create table if not exists public.exercises (
   constraint exercises_name_not_blank check (length(trim(name)) > 0)
 );
 
--- Optional: avoid duplicate exercise names per user
+-- No duplicate exercise names per user (case-insensitive).
+-- Also covers "load this user's exercises" lookups, since user_id comes first.
 create unique index if not exists exercises_user_name_uniq
   on public.exercises (user_id, lower(name));
-
-create index if not exists exercises_user_id_idx
-  on public.exercises (user_id);
 
 -- 3) Workouts owned by a user
 create table if not exists public.workouts (
@@ -51,11 +41,9 @@ create table if not exists public.workouts (
   constraint workouts_name_not_blank check (length(trim(name)) > 0)
 );
 
+-- Fast "load this user's workouts" lookups (also used by RLS checks)
 create index if not exists workouts_user_id_idx
   on public.workouts (user_id);
-
-create index if not exists workouts_workout_date_idx
-  on public.workouts (workout_date);
 
 -- 4) Exercises inside a workout (ordered list + metrics + supersets)
 create table if not exists public.workout_exercises (
@@ -72,25 +60,17 @@ create table if not exists public.workout_exercises (
   constraint workout_exercises_position_nonnegative check (position >= 0)
 );
 
--- Keep order stable per workout
+-- No two exercises share a position in the same workout (keeps order stable).
+-- Also covers "load this workout's exercises" lookups, since workout_id comes first.
 create unique index if not exists workout_exercises_workout_position_uniq
   on public.workout_exercises (workout_id, position);
 
-create index if not exists workout_exercises_workout_id_idx
-  on public.workout_exercises (workout_id);
-
+-- Makes the "can't delete an exercise a workout still uses" check
+-- (on delete restrict) fast instead of scanning every row
 create index if not exists workout_exercises_exercise_id_idx
   on public.workout_exercises (exercise_id);
 
-create index if not exists workout_exercises_superset_group_id_idx
-  on public.workout_exercises (superset_group_id);
-
 -- updated_at triggers
-drop trigger if exists set_profiles_updated_at on public.profiles;
-create trigger set_profiles_updated_at
-before update on public.profiles
-for each row execute function public.set_updated_at();
-
 drop trigger if exists set_exercises_updated_at on public.exercises;
 create trigger set_exercises_updated_at
 before update on public.exercises
@@ -107,30 +87,9 @@ before update on public.workout_exercises
 for each row execute function public.set_updated_at();
 
 -- Row Level Security
-alter table public.profiles enable row level security;
 alter table public.exercises enable row level security;
 alter table public.workouts enable row level security;
 alter table public.workout_exercises enable row level security;
-
--- Profiles policies
-drop policy if exists profiles_select_own on public.profiles;
-create policy profiles_select_own
-on public.profiles
-for select
-using (id = auth.uid());
-
-drop policy if exists profiles_insert_own on public.profiles;
-create policy profiles_insert_own
-on public.profiles
-for insert
-with check (id = auth.uid());
-
-drop policy if exists profiles_update_own on public.profiles;
-create policy profiles_update_own
-on public.profiles
-for update
-using (id = auth.uid())
-with check (id = auth.uid());
 
 -- Exercises policies
 drop policy if exists exercises_select_own on public.exercises;

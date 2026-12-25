@@ -2,21 +2,34 @@
 
 ```mermaid
 erDiagram
-    AUTH_USERS ||--o| PROFILES : has
     AUTH_USERS ||--o{ EXERCISES : owns
     AUTH_USERS ||--o{ WORKOUTS : owns
+    AUTH_USERS ||--o{ CATEGORIES : owns
     WORKOUTS ||--o{ WORKOUT_EXERCISES : contains
     EXERCISES ||--o{ WORKOUT_EXERCISES : "used in"
+    EXERCISES ||--o{ EXERCISE_CATEGORIES : "tagged with"
+    CATEGORIES ||--o{ EXERCISE_CATEGORIES : tags
+    WORKOUTS ||--o{ WORKOUT_CATEGORIES : "tagged with"
+    CATEGORIES ||--o{ WORKOUT_CATEGORIES : tags
 
-    PROFILES {
+    CATEGORIES {
         uuid id PK
-        text display_name
+        uuid user_id FK
+        text name
+        text color
+    }
+    EXERCISE_CATEGORIES {
+        uuid exercise_id PK, FK
+        uuid category_id PK, FK
+    }
+    WORKOUT_CATEGORIES {
+        uuid workout_id PK, FK
+        uuid category_id PK, FK
     }
     EXERCISES {
         uuid id PK
         uuid user_id FK
         text name
-        text category
         text notes
         text sets
         text reps
@@ -38,5 +51,7 @@ erDiagram
 ```
 
 - Rows sharing a `superset_group_id` form a superset.
+- Exercises and workouts can each have many categories, chosen by the user, via `EXERCISE_CATEGORIES` / `WORKOUT_CATEGORIES` (composite PK stops duplicate tags).
+- `CATEGORIES` are per user (`name` unique per `user_id`), so users can add their own and pick a colour.
 - You can't delete an exercise while a workout uses it.
 - RLS: users only see their own rows.
