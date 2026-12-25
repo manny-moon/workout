@@ -201,9 +201,9 @@ export default function Exercises({
                     style={styles.metricInput}
                     placeholder="weight (lb)"
                     keyboardType="numbers-and-punctuation"
-                    value={currentDraft?.value ?? item.weightLb ?? ''}
-                    onChangeText={(value) => setCurrentDraft({ exerciseId: item.id, field: 'weightLb', value })}
-                    onBlur={() => persistExerciseField(item.id, 'weightLb', currentDraft?.value ?? item.weightLb ?? '')}
+                    value={currentDraft?.value ?? item.weight_lb ?? ''}
+                    onChangeText={(value) => setCurrentDraft({ exerciseId: item.id, field: 'weight_lb', value })}
+                    onBlur={() => persistExerciseField(item.id, 'weight_lb', currentDraft?.value ?? item.weight_lb ?? '')}
                   />
                 </View>
               </View>

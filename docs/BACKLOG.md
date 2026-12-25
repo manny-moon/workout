@@ -4,7 +4,19 @@
 
 - Workouts
 
-- delete uneeded profiles table, use auth users instead
+- user registrations page
+
+- allow users to create their own categories, in the categories table
+    1. Setup api
+    2. load categoresi into Account.js
+    3. CRUD stuff there
+
+    - trigger to insert the default categories into the users on creation
+    - Set up in db already
+    - add a unique rule on colors and index for categories
+
+- clean up AI slop from API js files
+    
 - Add a multiselect categories for a workout as well as an exercise
     - Workout muscle groups.
     1. Created automaticlaly from the exercises in the workout. May lead to so many categories use doesnt care about if a workout has the ab caregory now the workout is abs

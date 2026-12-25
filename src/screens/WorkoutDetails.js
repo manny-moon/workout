@@ -702,7 +702,7 @@ export default function WorkoutDetails({
                     </View>
                     <View style={styles.metricsRow}>
                       <Text style={[styles.metricsText, isCompleted && styles.metricsTextCompleted]}>
-                        {linkedExercise?.sets || 'N/A'} x {linkedExercise?.reps || 'N/A'}  - {linkedExercise?.weightLb || 'N/A'}lb
+                        {linkedExercise?.sets || 'N/A'} x {linkedExercise?.reps || 'N/A'}  - {linkedExercise?.weight_lb || 'N/A'}lb
                       </Text>
                     </View>
                   </Pressable>

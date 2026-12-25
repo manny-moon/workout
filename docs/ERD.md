@@ -13,7 +13,7 @@ erDiagram
     CATEGORIES ||--o{ WORKOUT_CATEGORIES : tags
 
     CATEGORIES {
-        uuid id PK
+        uuid category_id PK
         uuid user_id FK
         text name
         text color
@@ -27,22 +27,24 @@ erDiagram
         uuid category_id PK, FK
     }
     EXERCISES {
-        uuid id PK
+        uuid exercise_id PK
         uuid user_id FK
         text name
+        text category "legacy, replaced by EXERCISE_CATEGORIES"
         text notes
         text sets
         text reps
         text weight_lb
     }
     WORKOUTS {
-        uuid id PK
+        uuid workout_id PK
         uuid user_id FK
         text name
         date workout_date
+        text notes
     }
     WORKOUT_EXERCISES {
-        uuid id PK
+        uuid workout_exercise_id PK
         uuid workout_id FK
         uuid exercise_id FK
         int position

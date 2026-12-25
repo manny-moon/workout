@@ -30,7 +30,7 @@ function normalizeSupersets(exercises) {
 
 function mapWorkoutExerciseRow(row) {
   return {
-    id: row.id,
+    id: row.workout_exercise_id,
     exerciseId: row.exercise_id,
     name: row.exercises?.name ?? 'Unknown exercise',
     category: row.exercises?.category ?? '',
@@ -45,7 +45,7 @@ function mapWorkoutRow(row) {
     .map(mapWorkoutExerciseRow);
 
   return {
-    id: row.id,
+    id: row.workout_id,
     name: row.name ?? '',
     exercises: normalizeSupersets(workoutExercises),
   };
@@ -73,8 +73,8 @@ async function ensureWorkoutOwnedByCurrentUser(workoutId) {
 
   const { data, error } = await supabase
     .from('workouts')
-    .select('id')
-    .eq('id', workoutId)
+    .select('workout_id')
+    .eq('workout_id', workoutId)
     .eq('user_id', userId)
     .single();
 
@@ -90,10 +90,10 @@ export async function loadWorkoutsForCurrentUser() {
     .from('workouts')
     .select(
       `
-      id,
+      workout_id,
       name,
       workout_exercises (
-        id,
+        workout_exercise_id,
         exercise_id,
         position,
         superset_group_id,
@@ -128,7 +128,7 @@ export async function addWorkoutForCurrentUser(name) {
       user_id: userId,
       name: trimmedName,
     })
-    .select('id, name')
+    .select('workout_id, name')
     .single();
 
   if (error) {
@@ -136,7 +136,7 @@ export async function addWorkoutForCurrentUser(name) {
   }
 
   return {
-    id: data.id,
+    id: data.workout_id,
     name: data.name ?? trimmedName,
     exercises: [],
   };
@@ -148,7 +148,7 @@ export async function deleteWorkoutForCurrentUser(workoutId) {
   const { error } = await supabase
     .from('workouts')
     .delete()
-    .eq('id', workoutId)
+    .eq('workout_id', workoutId)
     .eq('user_id', userId);
 
   if (error) {
@@ -161,8 +161,8 @@ export async function addExerciseToWorkoutForCurrentUser(workoutId, exerciseId) 
 
   const { data: selectedExercise, error: exerciseError } = await supabase
     .from('exercises')
-    .select('id, name, category')
-    .eq('id', exerciseId)
+    .select('exercise_id, name, category')
+    .eq('exercise_id', exerciseId)
     .single();
 
   if (exerciseError || !selectedExercise) {
@@ -187,11 +187,11 @@ export async function addExerciseToWorkoutForCurrentUser(workoutId, exerciseId) 
     .from('workout_exercises')
     .insert({
       workout_id: workoutId,
-      exercise_id: selectedExercise.id,
+      exercise_id: selectedExercise.exercise_id,
       position: nextPosition,
       superset_group_id: null,
     })
-    .select('id, exercise_id, superset_group_id')
+    .select('workout_exercise_id, exercise_id, superset_group_id')
     .single();
 
   if (error) {
@@ -199,7 +199,7 @@ export async function addExerciseToWorkoutForCurrentUser(workoutId, exerciseId) 
   }
 
   return {
-    id: data.id,
+    id: data.workout_exercise_id,
     exerciseId: data.exercise_id,
     name: selectedExercise.name ?? 'Unknown exercise',
     category: selectedExercise.category ?? '',
@@ -213,7 +213,7 @@ export async function deleteWorkoutExerciseForCurrentUser(workoutId, workoutExer
   const { error } = await supabase
     .from('workout_exercises')
     .delete()
-    .eq('id', workoutExerciseId)
+    .eq('workout_exercise_id', workoutExerciseId)
     .eq('workout_id', workoutId);
 
   if (error) {
@@ -231,7 +231,7 @@ export async function setWorkoutExerciseSupersetForCurrentUser(
   const { error } = await supabase
     .from('workout_exercises')
     .update({ superset_group_id: supersetId })
-    .eq('id', workoutExerciseId)
+    .eq('workout_exercise_id', workoutExerciseId)
     .eq('workout_id', workoutId);
 
   if (error) {
@@ -251,7 +251,7 @@ export async function createWorkoutExerciseSupersetForCurrentUser(
     .from('workout_exercises')
     .update({ superset_group_id: supersetId })
     .eq('workout_id', workoutId)
-    .in('id', [firstWorkoutExerciseId, secondWorkoutExerciseId]);
+    .in('workout_exercise_id', [firstWorkoutExerciseId, secondWorkoutExerciseId]);
 
   if (error) {
     throw new Error(`Could not create superset: ${error.message}`);
@@ -284,7 +284,7 @@ export async function reorderWorkoutExercisesForCurrentUser(
     supabase
       .from('workout_exercises')
       .update({ position: baseTempPosition + index })
-      .eq('id', exercise.id)
+      .eq('workout_exercise_id', exercise.id)
       .eq('workout_id', workoutId)
   );
 
@@ -301,7 +301,7 @@ export async function reorderWorkoutExercisesForCurrentUser(
     supabase
       .from('workout_exercises')
       .update({ position: index })
-      .eq('id', exercise.id)
+      .eq('workout_exercise_id', exercise.id)
       .eq('workout_id', workoutId)
   );
 

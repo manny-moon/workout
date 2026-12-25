@@ -84,9 +84,9 @@ export default function ExerciseDetails({ route, weightExercises, onUpdateWeight
                 style={styles.metricInput}
                 placeholder="weight (lb)"
                 keyboardType="numbers-and-punctuation"
-                value={currentDraft?.field === 'weightLb' ? currentDraft.value : (exercise?.weightLb ?? '')}
-                onChangeText={(value) => setCurrentDraft({ field: 'weightLb', value })}
-                onBlur={() => persistExerciseField('weightLb', currentDraft?.field === 'weightLb' ? currentDraft.value : (exercise?.weightLb ?? ''))}
+                value={currentDraft?.field === 'weight_lb' ? currentDraft.value : (exercise?.weight_lb ?? '')}
+                onChangeText={(value) => setCurrentDraft({ field: 'weight_lb', value })}
+                onBlur={() => persistExerciseField('weight_lb', currentDraft?.field === 'weight_lb' ? currentDraft.value : (exercise?.weight_lb ?? ''))}
               />
             </View>
           </View>
