@@ -65,7 +65,7 @@ create policy exercises_delete_own on public.exercises
 -- =========================================================
 create table if not exists public.workouts (
   workout_id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   name text not null,
   workout_date date,
   notes text,
