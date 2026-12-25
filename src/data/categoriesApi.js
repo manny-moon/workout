@@ -1,23 +1,7 @@
 import { supabase } from '../lib/supabase';
-
-//doesnt rely on session for grabbing data (security risk)
-//re-asks supabase before fetching data what a users id is
-async function getCurrentUserId() {
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError) {
-    throw new Error(`Could not read auth user: ${authError.message}`);
-  }
-
-  if (!user) {
-    throw new Error('No authenticated user. Sign in first.');
-  }
-
-  return user.id;
-}
+// supabase knows the user it's coming from because
+// each request sends the session token,
+// and the RLS policies only allow rows where user_id = auth.uid()
 
 // cleans data, renames to id for simplicity
 // user id omitted obviously
@@ -29,12 +13,9 @@ function mapCategoryRow(row){
     };
 }
 export async function loadCategoriesForCurrentUser() { 
-    const userId = await getCurrentUserId();
-
     const {data, error } = await supabase
         .from('categories')
         .select('*')
-        .eq('user_id', userId)
         .order('name', { ascending: true }); //alphebetical A-z
     
     if (error) {
@@ -44,6 +25,6 @@ export async function loadCategoriesForCurrentUser() {
     //data is an array of row objects, map runs this function on each array
     return data.map(mapCategoryRow);
 }
-export async function addCategoryForCurrentUser(name, color) { } // insert { user_id, name, color }; .select().single()
-export async function updateCategoryForCurrentUser(categoryId, updates) { } // update; eq category_id + user_id
-export async function deleteCategoryForCurrentUser(categoryId) { }  // delete; eq category_id + user_id
+export async function addCategoryForCurrentUser(name, color) { } // insert { name, color }; .select().single()
+export async function updateCategoryForCurrentUser(categoryId, updates) { } // update; eq category_id
+export async function deleteCategoryForCurrentUser(categoryId) { }  // delete; eq category_id

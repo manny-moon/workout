@@ -1,4 +1,7 @@
 import { supabase } from '../lib/supabase';
+// supabase knows the user it's coming from because
+// each request sends the session token, 
+// and the RLS policies only allow rows where user_id = auth.uid()
 
 function normalizeSupersets(exercises) {
   const countsBySupersetId = exercises.reduce((counts, exercise) => {
@@ -51,41 +54,7 @@ function mapWorkoutRow(row) {
   };
 }
 
-async function getCurrentUserId() {
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError) {
-    throw new Error(`Could not read auth user: ${authError.message}`);
-  }
-
-  if (!user) {
-    throw new Error('No authenticated user. Sign in first.');
-  }
-
-  return user.id;
-}
-
-async function ensureWorkoutOwnedByCurrentUser(workoutId) {
-  const userId = await getCurrentUserId();
-
-  const { data, error } = await supabase
-    .from('workouts')
-    .select('workout_id')
-    .eq('workout_id', workoutId)
-    .eq('user_id', userId)
-    .single();
-
-  if (error || !data) {
-    throw new Error('Workout not found or not owned by current user.');
-  }
-}
-
 export async function loadWorkoutsForCurrentUser() {
-  const userId = await getCurrentUserId();
-
   const { data, error } = await supabase
     .from('workouts')
     .select(
@@ -104,7 +73,6 @@ export async function loadWorkoutsForCurrentUser() {
       )
     `
     )
-    .eq('user_id', userId)
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -120,12 +88,9 @@ export async function addWorkoutForCurrentUser(name) {
     return null;
   }
 
-  const userId = await getCurrentUserId();
-
   const { data, error } = await supabase
     .from('workouts')
     .insert({
-      user_id: userId,
       name: trimmedName,
     })
     .select('workout_id, name')
@@ -143,13 +108,10 @@ export async function addWorkoutForCurrentUser(name) {
 }
 
 export async function deleteWorkoutForCurrentUser(workoutId) {
-  const userId = await getCurrentUserId();
-
   const { error } = await supabase
     .from('workouts')
     .delete()
-    .eq('workout_id', workoutId)
-    .eq('user_id', userId);
+    .eq('workout_id', workoutId);
 
   if (error) {
     throw new Error(`Could not delete workout: ${error.message}`);
@@ -157,8 +119,6 @@ export async function deleteWorkoutForCurrentUser(workoutId) {
 }
 
 export async function addExerciseToWorkoutForCurrentUser(workoutId, exerciseId) {
-  await ensureWorkoutOwnedByCurrentUser(workoutId);
-
   const { data: selectedExercise, error: exerciseError } = await supabase
     .from('exercises')
     .select('exercise_id, name, category')
@@ -208,8 +168,6 @@ export async function addExerciseToWorkoutForCurrentUser(workoutId, exerciseId) 
 }
 
 export async function deleteWorkoutExerciseForCurrentUser(workoutId, workoutExerciseId) {
-  await ensureWorkoutOwnedByCurrentUser(workoutId);
-
   const { error } = await supabase
     .from('workout_exercises')
     .delete()
@@ -226,8 +184,6 @@ export async function setWorkoutExerciseSupersetForCurrentUser(
   workoutExerciseId,
   supersetId
 ) {
-  await ensureWorkoutOwnedByCurrentUser(workoutId);
-
   const { error } = await supabase
     .from('workout_exercises')
     .update({ superset_group_id: supersetId })
@@ -245,8 +201,6 @@ export async function createWorkoutExerciseSupersetForCurrentUser(
   secondWorkoutExerciseId,
   supersetId
 ) {
-  await ensureWorkoutOwnedByCurrentUser(workoutId);
-
   const { error } = await supabase
     .from('workout_exercises')
     .update({ superset_group_id: supersetId })
@@ -262,8 +216,6 @@ export async function reorderWorkoutExercisesForCurrentUser(
   workoutId,
   reorderedExercises
 ) {
-  await ensureWorkoutOwnedByCurrentUser(workoutId);
-
   const { data: maxPositionRow, error: maxPositionError } = await supabase
     .from('workout_exercises')
     .select('position')

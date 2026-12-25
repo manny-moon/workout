@@ -20,7 +20,7 @@ $$;
 -- =========================================================
 create table if not exists public.exercises (
   exercise_id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   name text not null,
   category text,
   notes text,
@@ -41,6 +41,10 @@ create trigger set_exercises_updated_at
   before update on public.exercises
   for each row execute function public.set_updated_at();
 
+-- Row-level security: every request carries the user's session token, and
+-- auth.uid() reads the user from it. These policies limit each user to their
+-- own rows, so the app doesn't need its own user checks or .eq('user_id', ...) filters.
+-- The same pattern applies to workouts, categories and workout_exercises below.
 alter table public.exercises enable row level security;
 
 drop policy if exists exercises_select_own on public.exercises;
@@ -114,12 +118,12 @@ create table if not exists public.workout_exercises (
   superset_group_id uuid,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint workout_exercises_position_nonnegative check (position >= 0)
+  constraint workout_exercises_position_nonnegative check (position >= 0),
+  -- deferrable: checked when the transaction ends, so reorders can swap positions mid-way.
+  -- If two exercises still share a position at the end, the whole transaction fails and nothing is saved.
+  -- The constraint's index also speeds up lookups by workout_id.
+  constraint workout_exercises_workout_position_uniq unique (workout_id, position) deferrable initially deferred
 );
-
--- Unique position per workout; also speeds up lookups by workout_id
-create unique index if not exists workout_exercises_workout_position_uniq
-  on public.workout_exercises (workout_id, position);
 
 -- Speeds up the "on delete restrict" check when deleting an exercise
 create index if not exists workout_exercises_exercise_id_idx
@@ -171,7 +175,7 @@ create policy workout_exercises_delete_own on public.workout_exercises
 -- =========================================================
 create table if not exists public.categories(
   category_id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users (id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   name text not null,
   color text not null default '#6b7280',
   created_at timestamptz not null default now(),

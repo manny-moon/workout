@@ -56,4 +56,4 @@ erDiagram
 - Exercises and workouts can each have many categories, chosen by the user, via `EXERCISE_CATEGORIES` / `WORKOUT_CATEGORIES` (composite PK stops duplicate tags).
 - `CATEGORIES` are per user (`name` unique per `user_id`), so users can add their own and pick a colour.
 - You can't delete an exercise while a workout uses it.
-- RLS: users only see their own rows.
+- **RLS (row-level security):** Postgres policies that decide which rows a request can read or write. Every Supabase request carries the user's session token, and `auth.uid()` reads the user from it, so each user only sees and changes their own rows. The app doesn't need its own user checks or `.eq('user_id', ...)` filters, and `user_id` defaults to `auth.uid()` on insert.

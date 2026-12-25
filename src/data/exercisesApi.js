@@ -1,4 +1,7 @@
 import { supabase } from '../lib/supabase';
+// supabase knows the user it's coming from because
+// each request sends the session token, 
+// and the RLS policies only allow rows where user_id = auth.uid()
 
 // cleans data, renames to id for simplicity
 function mapExerciseRow(row) {
@@ -13,30 +16,10 @@ function mapExerciseRow(row) {
   };
 }
 
-async function getCurrentUserId() {
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError) {
-    throw new Error(`Could not read auth user: ${authError.message}`);
-  }
-
-  if (!user) {
-    throw new Error('No authenticated user. Sign in first.');
-  }
-
-  return user.id;
-}
-
 export async function loadExercisesForCurrentUser() {
-  const userId = await getCurrentUserId();
-
   const { data, error } = await supabase
     .from('exercises')
     .select('*')
-    .eq('user_id', userId)
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -52,11 +35,9 @@ export async function addExerciseForCurrentUser(name) {
     return null;
   }
 
-  const userId = await getCurrentUserId();
-
   const { data, error } = await supabase
     .from('exercises')
-    .insert({ user_id: userId, name: trimmedName, category: 'Uncategorized' })
+    .insert({ name: trimmedName, category: 'Uncategorized' })
     .select('*')
     .single();
 
@@ -68,13 +49,10 @@ export async function addExerciseForCurrentUser(name) {
 }
 
 export async function deleteExerciseForCurrentUser(exerciseId) {
-  const userId = await getCurrentUserId();
-
   const { error } = await supabase
     .from('exercises')
     .delete()
-    .eq('exercise_id', exerciseId)
-    .eq('user_id', userId);
+    .eq('exercise_id', exerciseId);
 
   if (error) {
     throw new Error(`Could not delete exercise: ${error.message}`);
@@ -83,13 +61,11 @@ export async function deleteExerciseForCurrentUser(exerciseId) {
 
 export async function updateExerciseForCurrentUser(exerciseId, updates) {
   // updates uses db column names, e.g. { name: 'Incline Bench', weight_lb: '135' }
-  const userId = await getCurrentUserId();
 
   const { data, error } = await supabase
     .from('exercises')
     .update(updates)
     .eq('exercise_id', exerciseId)
-    .eq('user_id', userId)
     .select('*')
     .single();
 
