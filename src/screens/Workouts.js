@@ -12,7 +12,8 @@ import AnimatedPressable from '../components/AnimatedPressable';
 const Pressable = AnimatedPressable;
 
 export default function Workouts({ navigation, workouts, onAddWorkout, onDeleteWorkout }) {
-
+  const [searchQuery, setSearchQuery] = useState('');
+  
   return (
     <View style={styles.container}>
       <View style={styles.addWorkoutRow}>
@@ -34,7 +35,7 @@ export default function Workouts({ navigation, workouts, onAddWorkout, onDeleteW
       {/* list of workouts for a user*/}
       <FlatList
         data={workouts}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => item.workout_id}
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
           <View style={styles.itemRow}>
@@ -42,7 +43,7 @@ export default function Workouts({ navigation, workouts, onAddWorkout, onDeleteW
               style={styles.itemTitleButton}
               onPress={() =>
                 navigation.navigate('WorkoutDetails', {
-                  workoutId: item.id,
+                  workoutId: item.workout_id,
                   title: item.name,
                 })
               }
@@ -51,7 +52,7 @@ export default function Workouts({ navigation, workouts, onAddWorkout, onDeleteW
             </Pressable>
             <Pressable
               style={styles.deleteButton}
-              onPress={() => onDeleteWorkout(item.id)}
+              onPress={() => onDeleteWorkout(item.workout_id)}
             >
               <Text style={styles.deleteButtonText}>X</Text>
             </Pressable>

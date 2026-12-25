@@ -19,10 +19,10 @@
     - [x] SQL: `user_id default auth.uid()`
     - [x] SQL: `unique (workout_id, position) deferrable initially deferred`
     - [x] Remove `getCurrentUserId` / `ensureWorkoutOwnedByCurrentUser` + `.eq('user_id')` (RLS covers it)
-    - [ ] Reorder with one `.upsert(rows, { onConflict: 'workout_exercise_id' })`, drop temp-position pass (workoutsApi.js `reorderWorkoutExercisesForCurrentUser`)
-    - [ ] Add exercise in one request: pass `position` from App.js (`exercises.length`), insert with `.select('..., exercises(name, category)')`, reuse `mapWorkoutExerciseRow`
-    - [ ] Merge the two superset functions into `setSuperset(ids[], supersetId)` using `.in(...)`
-    - [ ] On delete, clear partner's `superset_group_id`; then delete `normalizeSupersets` (workoutsApi.js) and `normalizeWorkoutSupersets` (App.js)
+    - [x] Reorder with one `.upsert(rows, { onConflict: 'workout_exercise_id' })`, drop temp-position pass (workoutsApi.js `reorderWorkoutExercisesForCurrentUser`)
+    - [x] Add exercise in one request: pass `position` from App.js (`exercises.length`), insert with `.select('..., exercises(name, category)')`, reuse `mapWorkoutExerciseRow`
+    - [x] Merge the two superset functions into `setSuperset(ids[], supersetId)` using `.in(...)`
+    - [x] On delete, clear partner's `superset_group_id`; then delete `normalizeSupersets` (workoutsApi.js) and `normalizeWorkoutSupersets` (App.js)
     
 - Add a multiselect categories for a workout as well as an exercise
     - Workout muscle groups.
@@ -45,6 +45,8 @@
 
 
 ## Claude's ideas
+
+- Move Supabase data out of `App.js` state into TanStack Query (React Query): caching, loading states, optimistic updates with rollback; screens use queries/mutations directly instead of props passed down from `App.js`
 
 - Workout history (History tab is a placeholder)
 - Save "completed" ticks

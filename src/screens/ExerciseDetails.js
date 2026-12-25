@@ -19,7 +19,7 @@ const CATEGORY_COLORS = {
 
 export default function ExerciseDetails({ route, weightExercises, onUpdateWeightExercise }) {
   const { exerciseId, title } = route.params;
-  const exercise = weightExercises.find((item) => item.id === exerciseId);
+  const exercise = weightExercises.find((item) => item.exercise_id === exerciseId);
 
   const [currentDraft, setCurrentDraft] = useState(null);
 
@@ -33,7 +33,7 @@ export default function ExerciseDetails({ route, weightExercises, onUpdateWeight
       return;
     }
 
-    onUpdateWeightExercise(exercise.id, { [field]: value });
+    onUpdateWeightExercise(exercise.exercise_id, { [field]: value });
     setCurrentDraft(null);
   };
 
@@ -94,7 +94,7 @@ export default function ExerciseDetails({ route, weightExercises, onUpdateWeight
             <Picker
               selectedValue={exercise.category ?? 'Uncategorized'}
               onValueChange={(value) =>
-                onUpdateWeightExercise(exercise.id, { category: value })
+                onUpdateWeightExercise(exercise.exercise_id, { category: value })
               }
             >
               <Picker.Item label="Select category" value="Uncategorized" />

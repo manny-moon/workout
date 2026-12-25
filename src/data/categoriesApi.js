@@ -3,11 +3,11 @@ import { supabase } from '../lib/supabase';
 // each request sends the session token,
 // and the RLS policies only allow rows where user_id = auth.uid()
 
-// cleans data, renames to id for simplicity
+// fills empty fields with defaults
 // user id omitted obviously
 function mapCategoryRow(row){
     return {
-        id: row.category_id,
+        category_id: row.category_id,
         name: row.name ?? '',
         color: row.color ?? '#6b7280',
     };

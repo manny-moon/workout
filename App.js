@@ -20,14 +20,13 @@ import {
   updateExerciseForCurrentUser,
 } from './src/data/exercisesApi';
 import {
-  addExerciseToWorkoutForCurrentUser,
-  addWorkoutForCurrentUser,
-  createWorkoutExerciseSupersetForCurrentUser,
-  deleteWorkoutExerciseForCurrentUser,
-  deleteWorkoutForCurrentUser,
-  loadWorkoutsForCurrentUser,
-  reorderWorkoutExercisesForCurrentUser,
-  setWorkoutExerciseSupersetForCurrentUser,
+  addExerciseToWorkout,
+  addWorkout,
+  deleteWorkoutExercise,
+  deleteWorkout,
+  loadWorkouts,
+  reorderWorkoutExercises,
+  setSuperset,
 } from './src/data/workoutsApi';
 
 const Tab = createBottomTabNavigator();
@@ -42,34 +41,6 @@ const stackOptions = {
   animationDuration: 220,
 };
 
-function normalizeWorkoutSupersets(exercises) {
-  const countsBySupersetId = exercises.reduce((counts, exercise) => {
-    if (!exercise.supersetId) {
-      return counts;
-    }
-
-    return {
-      ...counts,
-      [exercise.supersetId]: (counts[exercise.supersetId] ?? 0) + 1,
-    };
-  }, {});
-
-  return exercises.map((exercise) => {
-    if (!exercise.supersetId) {
-      return exercise;
-    }
-
-    if ((countsBySupersetId[exercise.supersetId] ?? 0) >= 2) {
-      return exercise;
-    }
-
-    return {
-      ...exercise,
-      supersetId: null,
-    };
-  });
-}
-
 // Allows for navigation in a stack for this page, go back, forward...
 function WorkoutStackNavigator({
   workouts,
@@ -77,10 +48,9 @@ function WorkoutStackNavigator({
   onAddWorkout,
   onDeleteWorkout,
   onAddExerciseToWorkout,
-  onCreateExerciseSuperset,
   onDeleteExercise,
   onReorderWorkoutExercises,
-  onSetExerciseSuperset,
+  onSetSuperset,
   onUpdateWeightExercise,
 }) {
   return (
@@ -109,10 +79,9 @@ function WorkoutStackNavigator({
             workouts={workouts}
             availableExercises={weightExercises}
             onAddExerciseToWorkout={onAddExerciseToWorkout}
-            onCreateExerciseSuperset={onCreateExerciseSuperset}
             onDeleteExercise={onDeleteExercise}
             onReorderWorkoutExercises={onReorderWorkoutExercises}
-            onSetExerciseSuperset={onSetExerciseSuperset}
+            onSetSuperset={onSetSuperset}
             onUpdateWeightExercise={onUpdateWeightExercise}
           />
         )}
@@ -237,7 +206,7 @@ export default function App() {
       try {
         const [exercisesData, workoutsData] = await Promise.all([
           loadExercisesForCurrentUser(),
-          loadWorkoutsForCurrentUser(),
+          loadWorkouts(),
         ]);
 
         setWeightExercises(exercisesData);
@@ -281,7 +250,7 @@ export default function App() {
     }
 
     try {
-      const newWorkout = await addWorkoutForCurrentUser(trimmedName);
+      const newWorkout = await addWorkout(trimmedName);
       if (!newWorkout) {
         return;
       }
@@ -300,10 +269,10 @@ export default function App() {
 
   const handleDeleteWorkout = async (id) => {
     try {
-      await deleteWorkoutForCurrentUser(id);
+      await deleteWorkout(id);
 
       setWorkouts((currentWorkouts) =>
-        currentWorkouts.filter((workout) => workout.id !== id)
+        currentWorkouts.filter((workout) => workout.workout_id !== id)
       );
     } catch (error) {
       setSupabaseTestStatus({
@@ -321,15 +290,25 @@ export default function App() {
       return;
     }
 
+    //find the workout (workouts is in scope btw)
+    const workout = workouts.find((w) => w.workout_id === workoutId);
+    
+    //array of positions (?? [] covers a workout with no exercises)
+    const positions = (workout?.exercises ?? []).map((e) => e.position);
+
+    //highest position + 1; -1 makes an empty workout start at 0
+    const nextPosition = Math.max(-1, ...positions) + 1;
+
     try {
-      const newWorkoutExercise = await addExerciseToWorkoutForCurrentUser(
+      const newWorkoutExercise = await addExerciseToWorkout(
         workoutId,
-        exerciseId
+        exerciseId,
+        nextPosition
       );
 
       setWorkouts((currentWorkouts) =>
         currentWorkouts.map((workout) => {
-          if (workout.id !== workoutId) {
+          if (workout.workout_id !== workoutId) {
             return workout;
           }
 
@@ -350,23 +329,47 @@ export default function App() {
     }
   };
 
-  const handleDeleteExercise = async (workoutId, exerciseId) => {
-    try {
-      await deleteWorkoutExerciseForCurrentUser(workoutId, exerciseId);
+  // the partner that would be left alone in its superset, or null
+  const getLonelyPartnerId = (workoutId, workoutExerciseId) => {
+    const exercises = workouts.find((w) => w.workout_id === workoutId)?.exercises ?? [];
+    const groupId = exercises.find((e) => e.workout_exercise_id === workoutExerciseId)?.superset_group_id;
 
+    if (!groupId) return null;
+
+    //other workout_exercises in the superset
+    const others = exercises.filter(
+      (e) => e.superset_group_id === groupId && e.workout_exercise_id !== workoutExerciseId
+    );
+
+    //returns null back not just 1, otherwise return the lonely id
+    return others.length === 1 ? others[0].workout_exercise_id : null;
+  };
+
+  const handleDeleteExercise = async (workoutId, exerciseId) => {
+    //if theres only one partner, remember that to delete them from superset too
+    const partnerId = getLonelyPartnerId(workoutId, exerciseId);
+
+    try {
+      //makes the db updates, and for the partnerId if needed
+      await deleteWorkoutExercise(workoutId, exerciseId);
+      if (partnerId) await setSuperset([partnerId], null);
+
+      //updates app state
       setWorkouts((currentWorkouts) =>
         currentWorkouts.map((workout) => {
-          if (workout.id !== workoutId) {
+          if (workout.workout_id !== workoutId) {
             return workout;
           }
 
-          const nextExercises = workout.exercises.filter(
-            (exercise) => exercise.id !== exerciseId
-          );
-
           return {
             ...workout,
-            exercises: normalizeWorkoutSupersets(nextExercises),
+            exercises: workout.exercises
+              .filter((exercise) => exercise.workout_exercise_id !== exerciseId) //removes deleted
+              .map((exercise) =>
+                exercise.workout_exercise_id === partnerId
+                  ? { ...exercise, superset_group_id: null } // untag partner
+                  : exercise
+              ),
           };
         })
       );
@@ -381,89 +384,46 @@ export default function App() {
     }
   };
 
-  const handleCreateExerciseSuperset = async (
+
+
+  //pass multiple workoutExerciseIds in, sets them to supersetId
+  const handleSetSuperset = async (
     workoutId,
-    firstWorkoutExerciseId,
-    secondWorkoutExerciseId,
+    workoutExerciseIds,
     supersetId
   ) => {
-    try {
-      await createWorkoutExerciseSupersetForCurrentUser(
-        workoutId,
-        firstWorkoutExerciseId,
-        secondWorkoutExerciseId,
-        supersetId
-      );
 
+    try {
+      // only untagging (null) can leave a lonely partner: WorkoutDetails blocks
+      // selections that mix two supersets (isSupersetSelectionInvalid), so an
+      // exercise can join a superset or leave one, but never move between them
+      if (supersetId === null) {
+        const partnerId = getLonelyPartnerId(workoutId, workoutExerciseIds[0]);
+        if (partnerId) workoutExerciseIds = [...workoutExerciseIds, partnerId];
+      }
+
+      //updates db state
+      await setSuperset(workoutExerciseIds, supersetId);
+
+      //updates app state
+      //goes through all the workouts in the app and updates the specific workout's exercise superset ids
       setWorkouts((currentWorkouts) =>
         currentWorkouts.map((workout) => {
-          if (workout.id !== workoutId) {
-            return workout;
+          //disregards other workouts without the chosen id
+          if (workout.workout_id !== workoutId) {
+            return workout; //other workouts unchanged
           }
 
           return {
             ...workout,
-            exercises: normalizeWorkoutSupersets(
-              workout.exercises.map((exercise) => {
-                if (
-                  exercise.id !== firstWorkoutExerciseId &&
-                  exercise.id !== secondWorkoutExerciseId
-                ) {
-                  return exercise;
-                }
+            exercises: workout.exercises.map((exercise) => {
+              if (!workoutExerciseIds.includes(exercise.workout_exercise_id)) {
+                return exercise; // not tagged, unchanged
+              }
 
-                return {
-                  ...exercise,
-                  supersetId,
-                };
-              })
-            ),
-          };
-        })
-      );
-    } catch (error) {
-      setSupabaseTestStatus({
-        phase: 'error',
-        message:
-          error instanceof Error
-            ? error.message
-            : 'Failed to create superset in Supabase.',
-      });
-    }
-  };
-
-  const handleSetExerciseSuperset = async (
-    workoutId,
-    workoutExerciseId,
-    supersetId
-  ) => {
-    try {
-      await setWorkoutExerciseSupersetForCurrentUser(
-        workoutId,
-        workoutExerciseId,
-        supersetId
-      );
-
-      setWorkouts((currentWorkouts) =>
-        currentWorkouts.map((workout) => {
-          if (workout.id !== workoutId) {
-            return workout;
-          }
-
-          return {
-            ...workout,
-            exercises: normalizeWorkoutSupersets(
-              workout.exercises.map((exercise) => {
-                if (exercise.id !== workoutExerciseId) {
-                  return exercise;
-                }
-
-                return {
-                  ...exercise,
-                  supersetId,
-                };
-              })
-            ),
+              //changes affected exercises
+              return { ...exercise, superset_group_id: supersetId };
+            }),
           };
         })
       );
@@ -481,7 +441,7 @@ export default function App() {
   const handleReorderWorkoutExercises = async (workoutId, reorderedExercises) => {
     setWorkouts((currentWorkouts) =>
       currentWorkouts.map((workout) => {
-        if (workout.id !== workoutId) {
+        if (workout.workout_id !== workoutId) {
           return workout;
         }
 
@@ -493,7 +453,7 @@ export default function App() {
     );
 
     try {
-      await reorderWorkoutExercisesForCurrentUser(workoutId, reorderedExercises);
+      await reorderWorkoutExercises(workoutId, reorderedExercises);
     } catch (error) {
       setSupabaseTestStatus({
         phase: 'error',
@@ -518,7 +478,7 @@ export default function App() {
       }
 
       setWeightExercises((currentExercises) => [newExercise, ...currentExercises]);
-      return newExercise.id;
+      return newExercise.exercise_id;
     } catch (error) {
       setSupabaseTestStatus({
         phase: 'error',
@@ -536,7 +496,7 @@ export default function App() {
       await deleteExerciseForCurrentUser(exerciseId);
 
       setWeightExercises((currentExercises) =>
-        currentExercises.filter((exercise) => exercise.id !== exerciseId)
+        currentExercises.filter((exercise) => exercise.exercise_id !== exerciseId)
       );
     } catch (error) {
       setSupabaseTestStatus({
@@ -552,7 +512,7 @@ export default function App() {
   const handleUpdateWeightExercise = async (exerciseId, updates) => {
     setWeightExercises((currentExercises) =>
       currentExercises.map((exercise) => {
-        if (exercise.id !== exerciseId) {
+        if (exercise.exercise_id !== exerciseId) {
           return exercise;
         }
 
@@ -571,7 +531,7 @@ export default function App() {
 
       setWeightExercises((currentExercises) =>
         currentExercises.map((exercise) => {
-          if (exercise.id !== exerciseId) {
+          if (exercise.exercise_id !== exerciseId) {
             return exercise;
           }
 
@@ -649,10 +609,9 @@ export default function App() {
                 onAddWorkout={handleAddWorkout}
                 onDeleteWorkout={handleDeleteWorkout}
                 onAddExerciseToWorkout={handleAddExerciseToWorkout}
-                onCreateExerciseSuperset={handleCreateExerciseSuperset}
                 onDeleteExercise={handleDeleteExercise}
                 onReorderWorkoutExercises={handleReorderWorkoutExercises}
-                onSetExerciseSuperset={handleSetExerciseSuperset}
+                onSetSuperset={handleSetSuperset}
                 onUpdateWeightExercise={handleUpdateWeightExercise}
               />
             )}

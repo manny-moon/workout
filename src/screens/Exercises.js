@@ -50,7 +50,7 @@ export default function Exercises({
   };
 
   const persistExerciseField = (exerciseId, field, value) => {
-    const exercise = weightExercises.find((item) => item.id === exerciseId);
+    const exercise = weightExercises.find((item) => item.exercise_id === exerciseId);
     if (!exercise) {
       return;
     }
@@ -143,7 +143,7 @@ export default function Exercises({
 
         <FlatList
           data={filteredExerciseOptions}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item) => item.exercise_id}
           contentContainerStyle={styles.listContent}
           renderItem={({ item }) => {
             const categoryColor = CATEGORY_COLORS[item.category];
@@ -156,7 +156,7 @@ export default function Exercises({
                     style={styles.itemTitleButton}
                     onPress={() =>
                       navigation.navigate('ExerciseDetails', {
-                        exerciseId: item.id,
+                        exerciseId: item.exercise_id,
                         title: item.name,
                       })
                     }
@@ -175,7 +175,7 @@ export default function Exercises({
                   </Pressable>
                   <Pressable
                     style={styles.deleteButton}
-                    onPress={() => onDeleteWeightExercise(item.id)}
+                    onPress={() => onDeleteWeightExercise(item.exercise_id)}
                   >
                     <Text style={styles.deleteButtonText}>X</Text>
                   </Pressable>
@@ -186,24 +186,24 @@ export default function Exercises({
                     placeholder="sets"
                     keyboardType="numbers-and-punctuation"
                     value={currentDraft?.value ?? item.sets ?? ''}
-                    onChangeText={(value) => setCurrentDraft({ exerciseId: item.id, field: 'sets', value })}
-                    onBlur={() => persistExerciseField(item.id, 'sets', currentDraft?.value ?? item.sets ?? '')}
+                    onChangeText={(value) => setCurrentDraft({ exerciseId: item.exercise_id, field: 'sets', value })}
+                    onBlur={() => persistExerciseField(item.exercise_id, 'sets', currentDraft?.value ?? item.sets ?? '')}
                   />
                   <TextInput
                     style={styles.metricInput}
                     placeholder="reps"
                     keyboardType="numbers-and-punctuation"
                     value={currentDraft?.value ?? item.reps ?? ''}
-                    onChangeText={(value) => setCurrentDraft({ exerciseId: item.id, field: 'reps', value })}
-                    onBlur={() => persistExerciseField(item.id, 'reps', currentDraft?.value ?? item.reps ?? '')}
+                    onChangeText={(value) => setCurrentDraft({ exerciseId: item.exercise_id, field: 'reps', value })}
+                    onBlur={() => persistExerciseField(item.exercise_id, 'reps', currentDraft?.value ?? item.reps ?? '')}
                   />
                   <TextInput
                     style={styles.metricInput}
                     placeholder="weight (lb)"
                     keyboardType="numbers-and-punctuation"
                     value={currentDraft?.value ?? item.weight_lb ?? ''}
-                    onChangeText={(value) => setCurrentDraft({ exerciseId: item.id, field: 'weight_lb', value })}
-                    onBlur={() => persistExerciseField(item.id, 'weight_lb', currentDraft?.value ?? item.weight_lb ?? '')}
+                    onChangeText={(value) => setCurrentDraft({ exerciseId: item.exercise_id, field: 'weight_lb', value })}
+                    onBlur={() => persistExerciseField(item.exercise_id, 'weight_lb', currentDraft?.value ?? item.weight_lb ?? '')}
                   />
                 </View>
               </View>

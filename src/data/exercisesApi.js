@@ -3,10 +3,10 @@ import { supabase } from '../lib/supabase';
 // each request sends the session token, 
 // and the RLS policies only allow rows where user_id = auth.uid()
 
-// cleans data, renames to id for simplicity
+// fills empty fields with defaults
 function mapExerciseRow(row) {
   return {
-    id: row.exercise_id,
+    exercise_id: row.exercise_id,
     name: row.name ?? '',
     category: row.category ?? 'Uncategorized',
     notes: row.notes ?? '',

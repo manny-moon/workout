@@ -70,10 +70,9 @@ export default function WorkoutDetails({
   workouts,
   availableExercises,
   onAddExerciseToWorkout,
-  onCreateExerciseSuperset,
   onDeleteExercise,
   onReorderWorkoutExercises,
-  onSetExerciseSuperset,
+  onSetSuperset,
   onUpdateWeightExercise,
 }) {
   const { workoutId, title } = route.params;
@@ -99,7 +98,7 @@ export default function WorkoutDetails({
   const workoutListZoneRef = useRef(null);
   const workoutListBoundsRef = useRef(null);
 
-  const workout = workouts.find((item) => item.id === workoutId);
+  const workout = workouts.find((item) => item.workout_id === workoutId);
   const exercises = workout?.exercises ?? [];
 
   const sortedExerciseOptions = [...availableExercises].sort((a, b) => {
@@ -121,7 +120,7 @@ export default function WorkoutDetails({
   });
 
   const selectedExercise = availableExercises.find(
-    (exercise) => exercise.id === selectedExerciseId
+    (exercise) => exercise.exercise_id === selectedExerciseId
   );
 
   const measureWorkoutListZone = () => {
@@ -165,7 +164,7 @@ export default function WorkoutDetails({
   useEffect(() => {
     setSelectedSupersetExerciseIds((currentIds) =>
       currentIds.filter((exerciseId) =>
-        exercises.some((exercise) => exercise.id === exerciseId)
+        exercises.some((exercise) => exercise.workout_exercise_id === exerciseId)
       )
     );
   }, [exercises]);
@@ -173,7 +172,7 @@ export default function WorkoutDetails({
   useEffect(() => {
     setCompletedExerciseIds((currentIds) =>
       currentIds.filter((exerciseId) =>
-        exercises.some((exercise) => exercise.id === exerciseId)
+        exercises.some((exercise) => exercise.workout_exercise_id === exerciseId)
       )
     );
   }, [exercises]);
@@ -202,7 +201,7 @@ export default function WorkoutDetails({
     );
 
     if (droppedInWorkoutList || dropZoneActiveRef.current) {
-      onAddExerciseToWorkout(workoutId, draggedExercise.id);
+      onAddExerciseToWorkout(workoutId, draggedExercise.exercise_id);
     }
 
     draggingOptionRef.current = null;
@@ -291,7 +290,7 @@ export default function WorkoutDetails({
   };
 
   const supersetIds = Array.from(
-    new Set(exercises.map((exercise) => exercise.supersetId).filter(Boolean))
+    new Set(exercises.map((exercise) => exercise.superset_group_id).filter(Boolean))
   );
 
   const supersetMetaById = supersetIds.reduce((meta, supersetId, index) => {
@@ -303,15 +302,15 @@ export default function WorkoutDetails({
   }, {});
 
   const handleRemoveFromSuperset = (item) => {
-    onSetExerciseSuperset(workoutId, item.id, null);
+    onSetSuperset(workoutId, [item.workout_exercise_id], null);
   };
 
   const selectedSupersetExercises = exercises.filter((exercise) =>
-    selectedSupersetExerciseIds.includes(exercise.id)
+    selectedSupersetExerciseIds.includes(exercise.workout_exercise_id)
   );
 
   const selectedExistingSupersetIds = Array.from(
-    new Set(selectedSupersetExercises.map((exercise) => exercise.supersetId).filter(Boolean))
+    new Set(selectedSupersetExercises.map((exercise) => exercise.superset_group_id).filter(Boolean))
   );
 
   const selectedExistingSupersetId =
@@ -321,11 +320,11 @@ export default function WorkoutDetails({
 
   const toggleSupersetSelection = (item) => {
     setSelectedSupersetExerciseIds((currentIds) => {
-      if (currentIds.includes(item.id)) {
-        return currentIds.filter((exerciseId) => exerciseId !== item.id);
+      if (currentIds.includes(item.workout_exercise_id)) {
+        return currentIds.filter((exerciseId) => exerciseId !== item.workout_exercise_id);
       }
 
-      return [...currentIds, item.id];
+      return [...currentIds, item.workout_exercise_id];
     });
   };
 
@@ -349,18 +348,15 @@ export default function WorkoutDetails({
       return;
     }
 
+    // reuse the existing superset, or start a new one
     const supersetId = selectedExistingSupersetId ?? createUuid();
-    const [firstExercise, secondExercise, ...remainingExercises] = selectedSupersetExercises;
 
-    if (!selectedExistingSupersetId) {
-      onCreateExerciseSuperset(workoutId, firstExercise.id, secondExercise.id, supersetId);
-    }
+    // only the selected exercises not already in this superset need saving
+    const idsToTag = selectedSupersetExercises
+      .filter((exercise) => exercise.superset_group_id !== supersetId)
+      .map((exercise) => exercise.workout_exercise_id);
 
-    [firstExercise, secondExercise, ...remainingExercises].forEach((exercise) => {
-      if (exercise.supersetId !== supersetId) {
-        onSetExerciseSuperset(workoutId, exercise.id, supersetId);
-      }
-    });
+    onSetSuperset(workoutId, idsToTag, supersetId);
 
     clearSupersetSelection();
   };
@@ -452,11 +448,11 @@ export default function WorkoutDetails({
                 <View style={styles.optionsList}>
                   <FlatList
                     data={filteredExerciseOptions}
-                    keyExtractor={(item) => item.id}
+                    keyExtractor={(item) => item.exercise_id}
                     keyboardShouldPersistTaps="handled"
                     renderItem={({ item }) => {
-                      const isSelected = selectedExerciseId === item.id;
-                      const isDraggingThisOption = draggingOption?.id === item.id;
+                      const isSelected = selectedExerciseId === item.exercise_id;
+                      const isDraggingThisOption = draggingOption?.exercise_id === item.exercise_id;
 
                       return (
                         <Pressable
@@ -466,7 +462,7 @@ export default function WorkoutDetails({
                             isDraggingThisOption && styles.optionRowDraggingSource,
                           ]}
                           delayLongPress={180}
-                          onPress={() => setSelectedExerciseId(item.id)}
+                          onPress={() => setSelectedExerciseId(item.exercise_id)}
                           onLongPress={(event) => {
                             const startPoint = {
                               x: event.nativeEvent.pageX,
@@ -561,7 +557,7 @@ export default function WorkoutDetails({
           >
             <DragList
               data={exercises}
-              keyExtractor={(item) => item.id}
+              keyExtractor={(item) => item.workout_exercise_id}
               contentContainerStyle={styles.listContent}
               showsVerticalScrollIndicator
               keyboardShouldPersistTaps="handled"
@@ -573,15 +569,15 @@ export default function WorkoutDetails({
               }}
               renderItem={({ item, onDragStart, onDragEnd, isActive }) => {
                 const linkedExercise = availableExercises.find(
-                  (exercise) => exercise.id === item.exerciseId
+                  (exercise) => exercise.exercise_id === item.exercise_id
                 );
                 const category =
                   linkedExercise?.category ?? item.category ?? 'Uncategorized';
-                const supersetMeta = item.supersetId
-                  ? supersetMetaById[item.supersetId] ?? null
+                const supersetMeta = item.superset_group_id
+                  ? supersetMetaById[item.superset_group_id] ?? null
                   : null;
-                const isSupersetSelected = selectedSupersetExerciseIds.includes(item.id);
-                const isCompleted = completedExerciseIds.includes(item.id);
+                const isSupersetSelected = selectedSupersetExerciseIds.includes(item.workout_exercise_id);
+                const isCompleted = completedExerciseIds.includes(item.workout_exercise_id);
 
                 return (
                   <Pressable
@@ -613,7 +609,7 @@ export default function WorkoutDetails({
                           styles.completedCircle,
                           isCompleted && styles.completedCircleActive,
                         ]}
-                        onPress={() => toggleExerciseCompleted(item.id)}
+                        onPress={() => toggleExerciseCompleted(item.workout_exercise_id)}
                       >
                         <Text
                           style={[
@@ -640,12 +636,12 @@ export default function WorkoutDetails({
                             return;
                           }
 
-                          if (!item.exerciseId) {
+                          if (!item.exercise_id) {
                             return;
                           }
 
                           navigation.navigate('ExerciseDetails', {
-                            exerciseId: item.exerciseId,
+                            exerciseId: item.exercise_id,
                             title: item.name,
                           });
                         }}
@@ -693,7 +689,7 @@ export default function WorkoutDetails({
                             return;
                           }
 
-                          onDeleteExercise(workoutId, item.id);
+                          onDeleteExercise(workoutId, item.workout_exercise_id);
                         }}
                       >
                         <Text style={styles.deleteButtonText}>X</Text>
